@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Rule-based produce grading app for collection centres · Open MSME</title>
+<meta name="description" content="Free offline Android and iOS app for collection-centre graders: measure a sample (size, moisture, defects), apply your published grade rules, and get a grade, a price band and a tamper-evident evidence record for the lot.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Rule-based produce grading app for collection centres">
+<meta property="og:description" content="Same sample, same rules, same grade. Every test written down, every record fingerprinted, every dispute re-graded on top of the old grade, never over it.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">produce grading</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Agriculture · India + Philippines</div>
+      <h1>Rule-based produce grading app for collection centres</h1>
+      <p class="lede">A farmer brings a lot to the weighing table. The grader looks, says &ldquo;Grade II&rdquo;, and the argument starts. This app replaces the look with a measurement: count, size and test a sample, apply the published grade rules as numbers, and show the farmer exactly which test the lot passed or missed &mdash; with a price band and a fingerprinted record of it all.</p>
+      <div class="who">
+        <span class="pill">Collection-centre graders and procurement staff</span>
+        <span class="pill reg">AGMARK grades (IN) · PNS classes (PH)</span>
+        <span class="pill reg">On-device only</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p>You enter a grade <strong>standard</strong> once: the grades for a commodity, best first, each with its limits &mdash; minimum unit size and how many undersize units are tolerated, maximum average moisture, maximum share of defective units &mdash; and a price band per kilogram. Any limit can be left out; a grade only tests what its standard says.</p>
+        <p>At the table you record the <strong>sample</strong>: the size of each unit, the moisture meter readings, how many units were inspected and how many were defective, what defects were seen, and a photo. The app tries the grades best first and awards the first one whose every test the sample passes. It shows each test in words &mdash; &ldquo;Needs defective &le; 3.0%. Found 5.0% defective (1 of 20).&rdquo; &mdash; so the farmer sees why, not just what.</p>
+        <p>Saving seals an <strong>evidence record</strong>: the lot, the farmer, the grader, the time, the full copy of the rules used (with their revision), the measurements, every test result, the price band, the SHA-256 of the photo, and a SHA-256 over all of it. Open the lot later and the app re-checks both the fingerprint and the grade itself against the stored measurements.</p>
+        <p>When a farmer disputes, the grader presses <strong>Dispute: re-grade</strong>, draws a fresh sample and gives a reason. The new assessment is added on top; the first one stays, marked superseded. The register counts how many lots were re-graded and how many changed.</p>
+
+        <h2>Who it&rsquo;s for</h2>
+        <p>Graders and procurement staff at FPO collection centres, cooperative buying points, mandi-side aggregators in India and trading or buying stations in the Philippines &mdash; anyone who grades produce by hand and pays by grade.</p>
+
+        <h2>Worked example</h2>
+        <p>Standard: onion, three grades. Grade I needs units &ge; 50&nbsp;mm with at most 5% undersize and at most 3% defective, priced &#8377;24&ndash;28/kg; Grade II &ge; 40&nbsp;mm, 10% undersize, 6% defective, &#8377;18&ndash;23/kg. <em>(Placeholder numbers: use your commodity&rsquo;s published figures.)</em></p>
+        <p>Lot L-100, 412.5&nbsp;kg. Sample of 20 bulbs: 17 measure 55&nbsp;mm, 3 measure 45&nbsp;mm; 1 is bruised.</p>
+        <ol class="steps">
+          <li>Grade I, size: 3 of 20 undersize = 15.0%, limit 5.0% &mdash; <strong>fail</strong>.</li>
+          <li>Grade I, defects: 1 of 20 = 5.0%, limit 3.0% &mdash; <strong>fail</strong>.</li>
+          <li>Grade II, size: 0 of 20 below 40&nbsp;mm &mdash; pass. Defects 5.0% &le; 6.0% &mdash; pass.</li>
+          <li>Result <strong>Grade II</strong>, &#8377;18.00&ndash;&#8377;23.00 per kg, lot value &#8377;7,425.00&ndash;&#8377;9,487.50.</li>
+        </ol>
+        <p>Every comparison is exact integer arithmetic: a sample sitting exactly on a limit passes it (&ldquo;not more than 5%&rdquo; allows 5%), and an average moisture of 14.03% fails a 14.0% limit even though it would round to 14.0.</p>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer. Connect a phone or start an emulator:</p>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/rule-based-produce-grading-app.git
+cd rule-based-produce-grading-app
+
+flutter pub get
+flutter run                 # on a connected phone or emulator
+
+flutter test                # grading rules, evidence seals, register, app flow
+flutter analyze
+
+flutter build apk --release # Android
+flutter build ios --release # iOS, on a Mac with Xcode</code></pre>
+
+        <h2>What it stores</h2>
+        <p>The standards and the lot register, as one JSON document in the phone&rsquo;s own app storage, and each sample photo keyed by its SHA-256. No account, no server, no sync, no analytics, no network calls. Export the register as CSV (one row per assessment, with both hashes) or copy a grading slip to hand to the farmer.</p>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat"><h3>Rules as numbers</h3><p>Size with tolerance, average moisture, defect share and a price band per grade. Grades checked for consistency: a lower grade may never be stricter than the one above.</p></div>
+        <div class="feat"><h3>Live result</h3><p>The grade and every test update as each measurement is typed, so the farmer reads the same screen as the grader.</p></div>
+        <div class="feat"><h3>No grade on a short sample</h3><p>Missing sizes, missing moisture, or fewer units than the standard&rsquo;s minimum sample give &ldquo;Incomplete&rdquo;, not a guess.</p></div>
+        <div class="feat"><h3>Sealed evidence</h3><p>SHA-256 over the lot, rules, measurements, result and photo hash. Edits to the stored record, or a grade typed over its own measurements, are flagged.</p></div>
+        <div class="feat"><h3>Disputes add, never overwrite</h3><p>A re-grade needs a reason and a fresh sample, and sits on top of the original in the history.</p></div>
+        <div class="feat"><h3>Rules are versioned</h3><p>Editing a standard bumps its revision; every lot keeps its own copy of the rules it was graded under.</p></div>
+      </div>
+
+      <div class="note">
+        <p><strong>The numbers are yours to enter.</strong> The two templates carry the grade names used by AGMARK (India, under the Agricultural Produce (Grading and Marking) Act, 1937) and Philippine National Standards (Extra Class / Class I / Class II), but every limit and price in them is a placeholder marked &ldquo;check current rules&rdquo;. Copy the figures from the published standard for your commodity before grading. This app is not certified by, or affiliated with, AGMARK, DMI, the Department of Agriculture or BAFS, and an app grade is not an official certificate.</p>
+        <p>It grades on <strong>size, moisture and defect count only</strong>. Colour, maturity, variety purity, foreign matter, odour and similar factors in real standards are not tested &mdash; record them in the defects note or count them as defective units. It does not measure anything itself: sizes come from your gauge, moisture from your meter, and the photo is evidence, not image analysis.</p>
+        <p>Storage is <strong>one phone, no backup</strong>: export the CSV regularly. Photos are kept as downscaled copies in app storage, suited to hundreds of lots, not tens of thousands.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
